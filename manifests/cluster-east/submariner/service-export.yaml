@@ -1,0 +1,8 @@
+---
+# Export inventory-api from cluster-east so Submariner can sync it to cluster-west.
+# Submariner will create a ServiceImport in cluster-west automatically.
+apiVersion: multicluster.x-k8s.io/v1alpha1
+kind: ServiceExport
+metadata:
+  name: inventory-api
+  namespace: shop

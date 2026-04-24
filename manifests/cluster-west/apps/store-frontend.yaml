@@ -1,0 +1,62 @@
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: store-frontend
+  namespace: shop
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: store-frontend
+  template:
+    metadata:
+      labels:
+        app: store-frontend
+    spec:
+      containers:
+        - name: store-frontend
+          image: nginx:1.27-alpine
+          ports:
+            - containerPort: 80
+          volumeMounts:
+            - name: html
+              mountPath: /usr/share/nginx/html
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 200m
+              memory: 128Mi
+      volumes:
+        - name: html
+          configMap:
+            name: store-frontend-html
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: store-frontend-html
+  namespace: shop
+data:
+  index.html: |
+    <!DOCTYPE html>
+    <html>
+    <body>
+      <h1>Shop — cluster-west</h1>
+      <p>Inventory API is on cluster-east. Use /inventory to reach it via the Gateway cross-cluster route.</p>
+    </body>
+    </html>
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: store-frontend
+  namespace: shop
+spec:
+  selector:
+    app: store-frontend
+  ports:
+    - port: 80
+      targetPort: 80
